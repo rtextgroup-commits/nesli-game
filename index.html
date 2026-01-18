@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+  <meta name="theme-color" content="#120a22"/>
+  <title>مملكة نسلي: لعبة الحب والقطط والفراشات 💛🦋🐾</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#070A0F; --bg2:#14092A; --panel:rgba(255,255,255,.085);
+      --line:rgba(255,255,255,.16); --text:#F4F6FF; --muted:#B9C2E5;
+      --gold:#F7D37A; --pink:#FF7DBD; --mint:#76FFD3; --blue:#79A7FF;
+      --shadow:0 22px 80px rgba(0,0,0,.55); --r:20px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:"Cairo",system-ui,-apple-system,Segoe UI,Arial;
+      color:var(--text); min-height:100vh; display:flex; justify-content:center; align-items:center;
+      padding:16px;
+      background:
+        radial-gradient(1000px 650px at 20% 10%, rgba(255,125,189,.22), transparent 60%),
+        radial-gradient(900px 600px at 80% 20%, rgba(118,255,211,.18), transparent 55%),
+        radial-gradient(900px 700px at 50% 90%, rgba(121,167,255,.14), transparent 58%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* Floating butterflies layer */
+    .butterflies{
+      position:fixed; inset:0; pointer-events:none; opacity:.85; filter: drop-shadow(0 18px 20px rgba(0,0,0,.45));
+    }
+    .butterfly{
+      position:absolute; width:34px; height:34px;
+      animation: floaty linear infinite;
+      transform-origin:center;
+    }
+    @keyframes floaty{
+      0%{ transform: translateY(0) translateX(0) rotate(0deg) scale(.95); opacity:.0}
+      10%{opacity:.85}
+      50%{ transform: translateY(-140px) translateX(60px) rotate(14deg) scale(1.05); }
+      90%{opacity:.8}
+      100%{ transform: translateY(-280px) translateX(-40px) rotate(-10deg) scale(.95); opacity:0}
+    }
+
+    .app{
+      width:min(1050px, 100%);
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:14px;
+    }
+    @media(max-width:920px){ .app{grid-template-columns:1fr} }
+
+    .panel{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+    .header{
+      padding:16px 16px 12px;
+      border-bottom:1px solid var(--line);
+      display:flex; gap:12px; justify-content:space-between; align-items:flex-start;
+    }
+    h1,h2{margin:0}
+    .title{font-size:20px; font-weight:900; letter-spacing:.2px; line-height:1.3}
+    .sub{margin:6px 0 0; color:var(--muted); font-size:13.5px; line-height:1.7}
+    .badge{
+      padding:8px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(247,211,122,.08);
+      color:var(--gold);
+      font-weight:900; font-size:12.5px; white-space:nowrap;
+    }
+    .content{padding:14px 16px 16px}
+    .card{
+      background: rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:18px;
+      padding:12px;
+      margin-bottom:12px;
+    }
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .btn{
+      cursor:pointer; border:none; border-radius:16px;
+      padding:10px 12px;
+      font-family:inherit; font-weight:900; color:var(--text);
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.18);
+      transition: transform .08s ease, background .18s ease, border .18s ease;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.14)}
+    .btn:active{transform: translateY(0) scale(.99)}
+    .btn.primary{background: linear-gradient(135deg, rgba(255,125,189,.38), rgba(247,211,122,.22)); border-color: rgba(255,125,189,.35)}
+    .btn.mint{background: linear-gradient(135deg, rgba(118,255,211,.28), rgba(255,255,255,.08)); border-color: rgba(118,255,211,.32)}
+    .btn.blue{background: linear-gradient(135deg, rgba(121,167,255,.28), rgba(255,255,255,.08)); border-color: rgba(121,167,255,.32)}
+    .btn.danger{background: rgba(255,70,120,.14); border-color: rgba(255,70,120,.26)}
+
+    .meter{width:100%; height:12px; border-radius:999px; background: rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.14); overflow:hidden}
+    .meter>div{
+      height:100%; width:0%;
+      background: linear-gradient(90deg, rgba(255,125,189,.95), rgba(247,211,122,.9), rgba(118,255,211,.82), rgba(121,167,255,.75));
+      transition: width .25s ease;
+    }
+    .small{color:var(--muted); font-size:13px; line-height:1.8}
+    .q{font-weight:900; margin:0 0 10px; font-size:16px}
+    .result{
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+      color:var(--muted);
+      line-height:1.8;
+      min-height:52px;
+      white-space:pre-wrap;
+    }
+    .hr{height:1px; background: rgba(255,255,255,.12); margin:10px 0}
+
+    .kpi{
+      display:grid; grid-template-columns: repeat(4, 1fr);
+      gap:10px; margin-top:10px;
+    }
+    @media(max-width:500px){ .kpi{grid-template-columns: repeat(2, 1fr)} }
+    .kpi .box{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:16px;
+      padding:10px 10px 8px;
+      text-align:center;
+    }
+    .num{font-size:18px; font-weight:1000; color:var(--gold); margin:0}
+    .lab{margin:4px 0 0; font-size:12px; color:var(--muted)}
+    .hearts{font-size:18px; letter-spacing:3px; opacity:.92; user-select:none}
+
+    /* Cat mini-game */
+    .arena{
+      position:relative; height:210px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.14);
+      background:
+        radial-gradient(500px 180px at 30% 30%, rgba(255,125,189,.16), transparent 60%),
+        radial-gradient(520px 200px at 70% 30%, rgba(118,255,211,.12), transparent 60%),
+        rgba(10,12,22,.55);
+      overflow:hidden;
+      touch-action: manipulation;
+    }
+    .cat{
+      position:absolute; width:54px; height:54px;
+      transform: translate(-50%,-50%);
+      cursor:pointer;
+      user-select:none;
+      filter: drop-shadow(0 18px 20px rgba(0,0,0,.45));
+      animation: pop .22s ease;
+    }
+    @keyframes pop{ from{transform:translate(-50%,-50%) scale(.6); opacity:.0} to{transform:translate(-50%,-50%) scale(1); opacity:1} }
+
+    /* Drawing */
+    canvas{width:100%; height:240px; border-radius:18px; border:1px solid rgba(255,255,255,.14); background: rgba(10,12,22,.55); display:block; touch-action:none}
+
+    /* Toast */
+    .toast{
+      position:fixed; right:16px; bottom:16px;
+      max-width:min(520px, calc(100% - 32px));
+      background: rgba(10,12,22,.92);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 22px 80px rgba(0,0,0,.62);
+      opacity:0; transform: translateY(10px);
+      transition: opacity .2s ease, transform .2s ease;
+      pointer-events:none; z-index:9999;
+      line-height:1.8;
+    }
+    .toast.show{opacity:1; transform: translateY(0)}
+    .toast b{color:var(--gold)}
+    .glow{
+      border:1px solid rgba(247,211,122,.35) !important;
+      box-shadow: 0 0 0 3px rgba(247,211,122,.12), 0 18px 70px rgba(247,211,122,.15);
+    }
+
+    /* Confetti hearts */
+    .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:9998}
+    .piece{
+      position:absolute;
+      font-size:18px;
+      animation: fall linear forwards;
+      opacity:.95;
+      filter: drop-shadow(0 10px 10px rgba(0,0,0,.35));
+    }
+    @keyframes fall{
+      0%{transform: translateY(-30px) rotate(0deg); opacity:0}
+      10%{opacity:1}
+      100%{transform: translateY(110vh) rotate(360deg); opacity:0.05}
+    }
+
+    .signature{ text-align:center; color: rgba(255,255,255,.67); font-size:12px; margin-top:10px }
+    a.fake{color:var(--mint); text-decoration:underline; cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="butterflies" id="butterflies"></div>
+  <div class="confetti" id="confetti"></div>
+
+  <div class="app">
+    <!-- MAIN -->
+    <section class="panel">
+      <div class="header">
+        <div>
+          <h1 class="title">👑 مملكة نسلي: الحب + الفراشات + القطط</h1>
+          <p class="sub" id="subTitle"></p>
+        </div>
+        <div class="badge" id="levelBadge">المغامرة 1/6</div>
+      </div>
+
+      <div class="content">
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <div style="min-width:240px; flex:1">
+              <div class="small">عداد الدلع (يزيد مع الضحك والمهام):</div>
+              <div class="meter"><div id="meterFill"></div></div>
+            </div>
+            <div class="hearts" id="heartLine">♡ ♡ ♡</div>
+          </div>
+
+          <div class="kpi">
+            <div class="box"><p class="num" id="score">0</p><p class="lab">نقاط حب</p></div>
+            <div class="box"><p class="num" id="laughs">0</p><p class="lab">ضحكات</p></div>
+            <div class="box"><p class="num" id="hearts">0</p><p class="lab">قلوب</p></div>
+            <div class="box"><p class="num" id="cats">0</p><p class="lab">قطط تم إنقاذها</p></div>
+          </div>
+        </div>
+
+        <div class="card glow" id="stageCard"></div>
+
+        <div class="row">
+          <button class="btn danger" id="resetBtn">إعادة تشغيل المملكة</button>
+          <button class="btn blue" id="shareBtn">نسخ رسالة + رابط اللعبة</button>
+          <button class="btn primary" id="nextBtn">التالي ➜</button>
+        </div>
+
+        <div class="signature">⚡ تصميم لطيف + احترافي… موجه لشخصية نسلي (هدوء + تفاصيل + رسم + ضحك محترم) 💛</div>
+      </div>
+    </section>
+
+    <!-- SIDE -->
+    <aside class="panel">
+      <div class="header">
+        <div>
+          <h2 class="title" style="font-size:18px;">📜 دفتر المفاجآت</h2>
+          <p class="sub">كل شوي بتطلع هدية، نكتة، أو “دحيح الحب” 😄</p>
+        </div>
+        <div class="badge" id="factBadge">مفاجآت 0/12</div>
+      </div>
+
+      <div class="content">
+        <div class="card">
+          <p class="q">🌙 رسالة الافتتاح</p>
+          <div class="result" id="storyBox"></div>
+        </div>
+
+        <div class="card">
+          <p class="q">🎁 زر المفاجآت (كتييييير)</p>
+          <div class="result" id="factBox">اضغطي الزر… وشوفي شو بيطلع 🦋</div>
+          <div class="hr"></div>
+          <div class="row">
+            <button class="btn mint" id="surpriseBtn">هات مفاجأة</button>
+            <button class="btn" id="soundBtn">الصوت: مطفي 🔇</button>
+          </div>
+          <p class="small">* إذا الصوت مو لطيف إلها… خليه مطفي، أهم شي راحتها 💛</p>
+        </div>
+
+        <div class="card">
+          <p class="q">🏆 مجموعة الملصقات</p>
+          <div class="small">اجمعي ملصقات: 🦋🐾💛✨🎨</div>
+          <div class="result" id="stickerBox">الملصقات: —</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // =======================
+  // تخصيص (عدّل هون بسرعة)
+  // =======================
+  const PERSON = {
+    herName: "نسلي",
+    hisName: "فادي",
+    // الجملة اللي بدك تضيفها (راح تظهر بمفاجأة “قلب أبيض” بشكل لطيف)
+    herLine: "قبل ما نتعرف… ماعندي وقت ضيعه نحنا غير مناسبين لبعض وقلب ابيض",
+    insideJokes: [
+      "تحذير: هذه المملكة تسبب ابتسامة بدون استئذان 😄",
+      "إذا ضحكتي… نقاط. وإذا ما ضحكتي… كمان نقاط لأنك ملكة 👑",
+      "أنا ما عملت لعبة… أنا عملت كمين لطيف لابتسامتك 💛"
+    ],
+    calmLines: [
+      "يا نسلي… هدوءك بيخلّي قلبي يرتّب فوضاه 😌",
+      "تفاصيلك الصغيرة… هي اللي بتصير كبيرة بقلبي 💛",
+      "رسوماتك مو خطوط… رسوماتك مشاعر مرسومة 🎨"
+    ]
+  };
+
+  const SURPRISES = [
+    {t:"🧠 دحيح الحب", m:"في علم النفس: كلمة “أنا فاهمك” أحيانًا أقوى من 100 حلّ." , s:"+4ضحك", st:"✨"},
+    {t:"🐾 قطط", m:"تم رصد قطة كيوت… لازم ننقذها من الزعل فورًا 😄", s:"+قطة", st:"🐾"},
+    {t:"🦋 فراشة", m:"الفراشات ما بتحب الصراخ… بتحب الهدوء اللي عندك يا نسلي.", s:"+قلب", st:"🦋"},
+    {t:"💛 قانون المملكة", m:"القانون رقم 1: ممنوع نسلي تزعل لحالها. (المساعدة موجودة).", s:"+قلب", st:"💛"},
+    {t:"🎨 رسم", m:"معلومة: أي رسمة من نسلي تعتبر “تحفة” حتى لو كانت نقطة 😌", s:"+6", st:"🎨"},
+    {t:"😄 نكتة محترمة", m:"سؤال: ليش قلبي صار GPS؟\nلأنه كل ما أضيع… بيلاقيني عند نسلي 💛", s:"+ضحك", st:"✨"},
+    {t:"🌙 رسالة هادئة", m:"إذا اليوم تقيل… منعمله خفيف. إذا الدنيا صاخبة… منعملها صامتة سوا.", s:"+قلب", st:"💛"},
+    {t:"👑 شارة الملكة", m:"تم منح لقب: “ملكة التفاصيل” رسميًا 👑", s:"+10", st:"✨"},
+    {t:"🐱 سر القط", m:"القطة بتحكي: (مياو) يعني: لا تزعلوا… تعالوا العبوا.", s:"+قطة", st:"🐾"},
+    {t:"🦋 سر الفراشة", m:"الفراشة بتحكي: كل ما هديتي… كل ما الجمال قرب 🦋", s:"+4", st:"🦋"},
+    {t:"💌 رسالة سرية", m:"السر: أنا بحبك “على الهادئ”… بس بعمق.", s:"+قلب", st:"💛"},
+    {t:"🧡 قلب أبيض", m:`بتتذكري لما قلتي:\n“${PERSON.herLine}”\nيمكن كان زعل… بس اليوم في لعب وضحك واحتواء.\nوالقلوب البيضاء إذا اختارت… بتكمّل على الهادئ 💛`, s:"+قلب+ضحك", st:"💛"}
+  ];
+
+  // SVG butterflies + cats (بدون صور خارجية)
+  const butterflySVG = `
+  <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+    <defs>
+      <linearGradient id="g" x1="0" x2="1">
+        <stop offset="0" stop-color="rgba(255,125,189,.95)"/>
+        <stop offset="1" stop-color="rgba(118,255,211,.95)"/>
+      </linearGradient>
+    </defs>
+    <path d="M32 34c-4-6-2-20 6-25 6-4 13 2 10 10-2 6-9 11-16 15z" fill="url(#g)"/>
+    <path d="M32 34c4-6 2-20-6-25-6-4-13 2-10 10 2 6 9 11 16 15z" fill="url(#g)"/>
+    <path d="M32 34c-2 6-1 15 0 22" stroke="rgba(247,211,122,.9)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="3" fill="rgba(247,211,122,.95)"/>
+  </svg>`;
+
+  const catSVG = (variant=0) => `
+  <svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
+    <defs>
+      <linearGradient id="cg${variant}" x1="0" x2="1">
+        <stop offset="0" stop-color="${variant%2? "rgba(121,167,255,.95)":"rgba(255,125,189,.95)"}"/>
+        <stop offset="1" stop-color="${variant%2? "rgba(118,255,211,.95)":"rgba(247,211,122,.95)"}"/>
+      </linearGradient>
+    </defs>
+    <path d="M18 18l-6-8 2-2 10 6M46 18l6-8-2-2-10 6" stroke="rgba(255,255,255,.65)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M32 14c12 0 20 8 20 20s-8 22-20 22-20-10-20-22 8-20 20-20z" fill="url(#cg${variant})" opacity=".95"/>
+    <circle cx="24" cy="32" r="4" fill="rgba(10,12,22,.65)"/>
+    <circle cx="40" cy="32" r="4" fill="rgba(10,12,22,.65)"/>
+    <path d="M32 36c3 0 5 2 5 4s-2 5-5 5-5-3-5-5 2-4 5-4z" fill="rgba(247,211,122,.9)"/>
+    <path d="M18 38c-5 1-8 3-10 6M18 34c-6 0-10 1-13 3M46 38c5 1 8 3 10 6M46 34c6 0 10 1 13 3" stroke="rgba(255,255,255,.65)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M28 44c2 2 6 2 8 0" stroke="rgba(10,12,22,.55)" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+
+  // =======================
+  // State
+  // =======================
+  let stage = 0;            // 0..5
+  let score = 0;
+  let laughs = 0;
+  let hearts = 0;
+  let catsSaved = 0;
+  let surprisesShown = 0;
+  let soundOn = false;
+  let stickers = new Set();
+
+  const el = (id) => document.getElementById(id);
+  const meterFill = el("meterFill");
+  const scoreEl = el("score");
+  const laughsEl = el("laughs");
+  const heartsEl = el("hearts");
+  const catsEl = el("cats");
+  const heartLine = el("heartLine");
+  const levelBadge = el("levelBadge");
+  const stageCard = el("stageCard");
+  const nextBtn = el("nextBtn");
+  const resetBtn = el("resetBtn");
+  const shareBtn = el("shareBtn");
+  const toast = el("toast");
+  const storyBox = el("storyBox");
+  const factBox = el("factBox");
+  const factBadge = el("factBadge");
+  const surpriseBtn = el("surpriseBtn");
+  const soundBtn = el("soundBtn");
+  const stickerBox = el("stickerBox");
+  const subTitle = el("subTitle");
+  const butterfliesLayer = el("butterflies");
+  const confettiLayer = el("confetti");
+
+  // =======================
+  // Helpers
+  // =======================
+  const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
+
+  function showToast(html){
+    toast.innerHTML = html;
+    toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=>toast.classList.remove("show"), 2600);
+  }
+
+  function beep(freq=560, dur=0.07){
+    if(!soundOn) return;
+    try{
+      const ctx = new (window.AudioContext||window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type="sine";
+      o.frequency.value=freq;
+      g.gain.value=0.05;
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      setTimeout(()=>{o.stop(); ctx.close();}, dur*1000);
+    }catch(e){}
+  }
+
+  function confetti(n=18){
+    const icons = ["💛","🦋","✨","💗","🐾"];
+    for(let i=0;i<n;i++){
+      const d = document.createElement("div");
+      d.className="piece";
+      d.textContent = icons[Math.floor(Math.random()*icons.length)];
+      d.style.left = Math.random()*100 + "vw";
+      d.style.top = (-20 - Math.random()*40) + "px";
+      d.style.animationDuration = (2.2 + Math.random()*1.8) + "s";
+      d.style.animationDelay = (Math.random()*0.25) + "s";
+      d.style.fontSize = (14 + Math.random()*14) + "px";
+      confettiLayer.appendChild(d);
+      setTimeout(()=>d.remove(), 4500);
+    }
+  }
+
+  function updateUI(){
+    scoreEl.textContent = score;
+    laughsEl.textContent = laughs;
+    heartsEl.textContent = hearts;
+    catsEl.textContent = catsSaved;
+
+    const pct = clamp(Math.round((score/260)*100), 0, 100);
+    meterFill.style.width = pct + "%";
+    heartLine.textContent = pct>80 ? "♡ ♡ ♡ ♡ ♡" : pct>55 ? "♡ ♡ ♡ ♡" : "♡ ♡ ♡";
+
+    const line = PERSON.calmLines[(score + laughs + stage) % PERSON.calmLines.length];
+    subTitle.textContent = `يا ${PERSON.herName}… ${line}`;
+    stickerBox.textContent = stickers.size ? Array.from(stickers).join(" ") : "الملصقات: —";
+  }
+
+  function addScore(points, addLaugh=false){
+    score += points;
+    if(addLaugh){laughs++;}
+    updateUI();
+  }
+
+  function addHeart(){
+    hearts = clamp(hearts + 1, 0, 9);
+    stickers.add("💛");
+    updateUI();
+
+    if(hearts === 3){
+      confetti(26);
+      showToast(`<b>🎁 مفاجأة “قلب أبيض”</b><br>${PERSON.herName}…<br><i>“${PERSON.herLine}”</i><br>يمكن كان زعل… بس اليوم في لعب وضحك واحتواء 💛`);
+      stickers.add("✨"); stickers.add("🦋");
+      beep(740,.08); beep(880,.08);
+    } else {
+      showToast(`💛 قلب جديد! (المجموع: ${hearts})`);
+      beep(660,.06);
+    }
+  }
+
+  function renderStory(){
+    const j = PERSON.insideJokes[(score + stage) % PERSON.insideJokes.length];
+    storyBox.textContent =
+`مرحبًا يا ${PERSON.herName} 👑
+هاي “مملكة صغيرة” من ${PERSON.hisName}…
+فيها: حب + قطط + فراشات + مهام ومفاجآت.
+${j}`;
+  }
+
+  function spawnButterflies(){
+    butterfliesLayer.innerHTML="";
+    const count = 10;
+    for(let i=0;i<count;i++){
+      const b = document.createElement("div");
+      b.className="butterfly";
+      b.innerHTML = butterflySVG;
+      b.style.left = (Math.random()*100) + "vw";
+      b.style.bottom = (-40 - Math.random()*120) + "px";
+      b.style.animationDuration = (6 + Math.random()*6) + "s";
+      b.style.animationDelay = (Math.random()*2) + "s";
+      b.style.opacity = (0.55 + Math.random()*0.4);
+      butterfliesLayer.appendChild(b);
+    }
+  }
+
+  function showSurprise(){
+    const item = SURPRISES[surprisesShown % SURPRISES.length];
+    surprisesShown++;
+    factBadge.textContent = `مفاجآت ${Math.min(surprisesShown, 12)}/12`;
+
+    factBox.textContent = `${item.t}\n${item.m}`;
+
+    // effects based on type
+    if(item.st) stickers.add(item.st);
+    if(item.s.includes("قطة")){
+      catsSaved++;
+      stickers.add("🐾");
+      addScore(12, true);
+      confetti(10);
+      showToast("🐾 تم إنقاذ قطة كيوت!");
+      beep(620,.06);
+    } else if(item.s.includes("قلب")){
+      addHeart();
+      addScore(8, true);
+    } else if(item.s.includes("ضحك")){
+      addScore(6, true);
+    } else {
+      addScore(8, true);
+    }
+
+    updateUI();
+  }
+
+  // =======================
+  // Stages (6 stages)
+  // =======================
+  function stage0(){
+    levelBadge.textContent = "المغامرة 1/6";
+    nextBtn.textContent = "التالي ➜";
+    stageCard.innerHTML = `
+      <p class="q">💌 مهمة 1: اختاري بطاقة حب (كل زر يفتح ردّ مضحك)</p>
+      <div class="row">
+        <button class="btn primary" data-p="1">بطاقة: “هدوءك”</button>
+        <button class="btn mint" data-p="2">بطاقة: “رسومك”</button>
+        <button class="btn blue" data-p="3">بطاقة: “تفاصيلك”</button>
+      </div>
+      <div class="hr"></div>
+      <div class="result" id="out0">اختاري… وخلي المملكة ترد 😄</div>
+      <p class="small">ملاحظة: ما في خيار غلط… كله دلع رسمي.</p>
+    `;
+    const out = document.getElementById("out0");
+    stageCard.querySelectorAll("button[data-p]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const p = btn.getAttribute("data-p");
+        let msg = "";
+        if(p==="1") msg = `يا ${PERSON.herName}… هدوءك بيعمل Reset لقلبي.\n(والله أقوى من ريستارت الراوتر 😄)`;
+        if(p==="2") msg = `رسوماتك: مو بس حلوة… هي “لغة ثانية”.\nوأنا مترجم رسمي لمشاعرك 😌`;
+        if(p==="3") msg = `تفاصيلك بتفوز… لأنك بتشوفي الشي اللي غيرك ما بيلحظه.\nيعني… عين فنانة وقلب أبيض 💛`;
+        out.textContent = msg;
+        addScore(18, true);
+        stickers.add("✨");
+        addHeart();
+        confetti(14);
+        showToast("✅ تمت المهمة… وارتفع مستوى الدلع!");
+        beep(700,.06);
+      });
+    });
+  }
+
+  function stage1(){
+    levelBadge.textContent = "المغامرة 2/6";
+    nextBtn.textContent = "التالي ➜";
+    stageCard.innerHTML = `
+      <p class="q">🎯 مهمة 2: “صيد القطط الكيوت” (اضغطي القط بسرعة!)</p>
+      <div class="small">الهدف: صيدي 7 قطط خلال 12 ثانية… وإذا فزتي بتطلع مفاجأة 💛</div>
+      <div class="hr"></div>
+      <div class="arena" id="arena"></div>
+      <div class="hr"></div>
+      <div class="row">
+        <button class="btn mint" id="startCats">ابدأ الجولة</button>
+        <div class="result" id="outCats" style="flex:1">جاهزة؟ 😄</div>
+      </div>
+    `;
+    const arena = document.getElementById("arena");
+    const startBtn = document.getElementById("startCats");
+    const out = document.getElementById("outCats");
+
+    let running=false, hits=0, timer=0, int=null;
+
+    function spawn(){
+      const c = document.createElement("div");
+      c.className="cat";
+      c.innerHTML = catSVG(hits%6);
+      c.style.left = (10 + Math.random()*80) + "%";
+      c.style.top  = (18 + Math.random()*70) + "%";
+      c.addEventListener("click", ()=>{
+        if(!running) return;
+        hits++;
+        catsSaved++;
+        stickers.add("🐾");
+        addScore(6, true);
+        confetti(6);
+        beep(760,.04);
+        c.remove();
+        out.textContent = `صيد: ${hits}/7 — الوقت: ${timer}s`;
+        if(hits>=7){
+          win();
+        }
+      }, {passive:true});
+      arena.appendChild(c);
+      setTimeout(()=>{ if(c.isConnected) c.remove(); }, 900);
+    }
+
+    function win(){
+      running=false;
+      clearInterval(int);
+      arena.innerHTML="";
+      out.textContent = `🎉 فزتي! نسلي بطلة القطط!`;
+      addScore(30, true);
+      addHeart();
+      stickers.add("✨");
+      confetti(24);
+      showToast("🐾🏆 فوز ملكي!");
+      beep(880,.06); beep(740,.06);
+    }
+
+    function start(){
+      if(running) return;
+      running=true;
+      hits=0; timer=12;
+      arena.innerHTML="";
+      out.textContent = `صيد: 0/7 — الوقت: 12s`;
+      spawn(); spawn();
+      int = setInterval(()=>{
+        if(!running) return;
+        timer--;
+        if(timer<=0){
+          running=false;
+          clearInterval(int);
+          arena.innerHTML="";
+          out.textContent = `خلص الوقت 😄 صيدتي ${hits}/7… عادي، الملكة بتعيد الجولة!`;
+          addScore(10, true);
+          beep(420,.06);
+          return;
+        }
+        // spawn 1-2 cats each second
+        spawn();
+        if(Math.random()>0.55) spawn();
+        out.textContent = `صيد: ${hits}/7 — الوقت: ${timer}s`;
+      }, 1000);
+    }
+
+    startBtn.addEventListener("click", start, {passive:true});
+  }
+
+  function stage2(){
+    levelBadge.textContent = "المغامرة 3/6";
+    nextBtn.textContent = "التالي ➜";
+    stageCard.innerHTML = `
+      <p class="q">🎨 مهمة 3: “لوحة نسلي” (ارسمي قلب/فراشة/وجه قطة)</p>
+      <div class="small">رسمة صغيرة تكفي… المهم إنها من قلبك.</div>
+      <div class="hr"></div>
+      <canvas id="cv"></canvas>
+      <div class="hr"></div>
+      <div class="row">
+        <button class="btn mint" id="doneDraw">خلصت الرسمة</button>
+        <button class="btn" id="clearDraw">مسح</button>
+        <div class="result" id="outDraw" style="flex:1">ابدئي خطّ… وخلي الفن يشتغل 😌</div>
+      </div>
+    `;
+
+    const cv = document.getElementById("cv");
+    const ctx = cv.getContext("2d");
+
+    // DPI
+    const dpr = window.devicePixelRatio || 1;
+    const rect = cv.getBoundingClientRect();
+    cv.width = Math.floor(rect.width * dpr);
+    cv.height = Math.floor(240 * dpr);
+    ctx.scale(dpr, dpr);
+
+    let drawing=false, points=0, strokes=0;
+    function pos(e){
+      const r = cv.getBoundingClientRect();
+      const x = (e.touches?e.touches[0].clientX:e.clientX) - r.left;
+      const y = (e.touches?e.touches[0].clientY:e.clientY) - r.top;
+      return {x,y};
+    }
+    function start(e){
+      drawing=true; strokes++;
+      const p=pos(e);
+      ctx.lineWidth=4;
+      ctx.lineCap="round"; ctx.lineJoin="round";
+      // change color slightly each stroke
+      const colors=["rgba(255,125,189,.85)","rgba(118,255,211,.85)","rgba(247,211,122,.85)","rgba(121,167,255,.85)"];
+      ctx.strokeStyle = colors[strokes % colors.length];
+      ctx.beginPath(); ctx.moveTo(p.x,p.y);
+      points++; beep(520,.03);
+      e.preventDefault?.();
+    }
+    function move(e){
+      if(!drawing) return;
+      const p=pos(e);
+      ctx.lineTo(p.x,p.y); ctx.stroke();
+      points++;
+      if(points%20===0) beep(640,.03);
+      e.preventDefault?.();
+    }
+    function end(){ drawing=false; }
+
+    cv.addEventListener("mousedown", start);
+    cv.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", end);
+
+    cv.addEventListener("touchstart", start, {passive:false});
+    cv.addEventListener("touchmove", move, {passive:false});
+    cv.addEventListener("touchend", end);
+
+    const out = document.getElementById("outDraw");
+    document.getElementById("clearDraw").addEventListener("click", ()=>{
+      ctx.clearRect(0,0,cv.width,cv.height);
+      points=0; strokes=0;
+      out.textContent="تم المسح… نعيدها أحلى 💛";
+      addScore(2,true);
+      beep(420,.05);
+    }, {passive:true});
+
+    document.getElementById("doneDraw").addEventListener("click", ()=>{
+      const quality = clamp(Math.round(points/35), 1, 10);
+      const bonus = quality*7 + Math.min(strokes,7)*4;
+      addScore(12+bonus, true);
+      stickers.add("🎨");
+      addHeart();
+      confetti(18);
+      out.textContent =
+`تقييم لجنة “نسلي للفن الراقي”: ${quality}/10 😄
+بس تقييم فادي: 10/10 لأن الرسمة طالعة من قلبك 💛`;
+      showToast("🎨 تمت المهمة… الفن يربح دايمًا!");
+      beep(740,.06);
+    }, {passive:true});
+  }
+
+  function stage3(){
+    levelBadge.textContent = "المغامرة 4/6";
+    nextBtn.textContent = "التالي ➜";
+    stageCard.innerHTML = `
+      <p class="q">🦋 مهمة 4: “تنفّس الفراشة” (تهدئة + ضحكة)</p>
+      <div class="small">اضغطي الزر… واتّبعي: شهيق 4 ثواني، حبس 2، زفير 4. (مرتين)</div>
+      <div class="hr"></div>
+      <div class="row">
+        <button class="btn blue" id="breathBtn">ابدأ التنفس</button>
+        <div class="result" id="breathOut" style="flex:1">جاهزين…</div>
+      </div>
+      <div class="hr"></div>
+      <div class="small">المكافأة: “نكتة هادئة” بتطلع بعد الجولة 😄</div>
+    `;
+    const out = document.getElementById("breathOut");
+    const btn = document.getElementById("breathBtn");
+    let busy=false;
+
+    btn.addEventListener("click", ()=>{
+      if(busy) return;
+      busy=true; btn.textContent="شغال…";
+      const steps = [
+        {t:"شهيق… 1…2…3…4", d:1400, b:520},
+        {t:"حبس… 1…2", d:900, b:620},
+        {t:"زفير… 1…2…3…4", d:1600, b:420},
+        {t:"مرة ثانية: شهيق… 1…2…3…4", d:1400, b:520},
+        {t:"حبس… 1…2", d:900, b:620},
+        {t:"زفير… 1…2…3…4", d:1600, b:420},
+      ];
+      let i=0;
+      function run(){
+        const s = steps[i];
+        out.textContent = s.t;
+        beep(s.b,.05);
+        i++;
+        if(i<steps.length) setTimeout(run, s.d);
+        else{
+          busy=false; btn.textContent="ابدأ التنفس";
+          stickers.add("🦋");
+          addScore(22, true);
+          addHeart();
+          confetti(14);
+          out.textContent = `تم ✅\nالنكتة: “نسلي لما تهدى… الفراشات بتغير عنوانها وتجي لعندها” 😄🦋`;
+          showToast("🦋 هدوء ملكي!");
+          beep(740,.06);
+        }
+      }
+      run();
+    }, {passive:true});
+  }
+
+  function stage4(){
+    levelBadge.textContent = "المغامرة 5/6";
+    nextBtn.textContent = "التالي ➜";
+    stageCard.innerHTML = `
+      <p class="q">😄 مهمة 5: “اختبار يعرفك قدّيش فادي معجب فيكي”</p>
+      <div class="small">اختاري جواب… وما تخافي: كل جواب عليه دلع 😌</div>
+      <div class="hr"></div>
+      <div class="card" style="margin:0; background:rgba(255,255,255,.05)">
+        <div class="q" style="font-size:15px">س1: شو بتعملي لو شوفتي قطة زعلانة؟</div>
+        <div class="row">
+          <button class="btn mint ans">بحضنها وبهديها</button>
+          <button class="btn primary ans">بعطيها أكل وبضحكها</button>
+          <button class="btn blue ans">بعملها رسمة قطة!</button>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="card" style="margin:0; background:rgba(255,255,255,.05)">
+        <div class="q" style="font-size:15px">س2: لما يصير في ضغط… أنسب شي لنسلي؟</div>
+        <div class="row">
+          <button class="btn blue ans2">هدوء + وقت + حضن</button>
+          <button class="btn mint ans2">حكي هادي بدون محاضرات</button>
+          <button class="btn primary ans2">قطط + شاي + فراشات</button>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="result" id="quizOut">اختاري…</div>
+    `;
+    const out = document.getElementById("quizOut");
+    stageCard.querySelectorAll(".ans,.ans2").forEach(b=>{
+      b.addEventListener("click", ()=>{
+        const txt = b.textContent.trim();
+        addScore(12, true);
+        stickers.add("✨");
+        confetti(8);
+        out.textContent =
+`✅ جواب لطيف: “${txt}”
+الخلاصة العلمية: نسلي… إنتِ بتعرفي كيف تكوني رحيمة + جميلة + هادية.
+وفادي… واقع رسميًا 😄💛`;
+        showToast("😄 تم تسجيل ضحكة!");
+        beep(720,.05);
+      }, {passive:true});
+    });
+  }
+
+  function stage5(){
+    levelBadge.textContent = "المغامرة 6/6";
+    nextBtn.textContent = "الخاتمة 💛";
+    stageCard.innerHTML = `
+      <p class="q">💛 الخاتمة: “سِحر المملكة”</p>
+      <div class="small">اضغطي الزر تحت… رح يطلع “اعتراف نهائي” + مفاجأة قلوب وفراشات.</div>
+      <div class="hr"></div>
+      <div class="row">
+        <button class="btn primary" id="finalBtn">افتحي الخاتمة</button>
+        <button class="btn mint" id="bonusBtn">هدية إضافية</button>
+      </div>
+      <div class="hr"></div>
+      <div class="result" id="finalOut">جاهزين؟ 👑🦋🐾</div>
+      <p class="small">معلومة: في هدية “مخبّاية” إذا ضغطتي زر المفاجآت 3 مرات بعد الخاتمة 😉</p>
+    `;
+    const out = document.getElementById("finalOut");
+    document.getElementById("finalBtn").addEventListener("click", ()=>{
+      addScore(35, true);
+      addHeart();
+      stickers.add("✨"); stickers.add("🦋"); stickers.add("🐾"); stickers.add("🎨");
+      confetti(32);
+      out.textContent =
+`يا ${PERSON.herName}…
+أنا ما بعرف أحكي كتير وقت لازم… بس بعرف شغلة:
+إنك لما تكوني بخير… الدنيا بتصير أخف.
+ولما تضحكي… أنا بربح 💛
+— ${PERSON.hisName}`;
+      showToast(`<b>👑 تمت الخاتمة</b><br>الملكة خلصت اللعبة!`);
+      beep(880,.06); beep(740,.06);
+    }, {passive:true});
+
+    document.getElementById("bonusBtn").addEventListener("click", ()=>{
+      addScore(18, true);
+      stickers.add("✨");
+      confetti(16);
+      out.textContent =
+`🎁 هدية إضافية:
+إذا يومك تقيل… تعالي لهون وخدي “مفاجأة”…
+المملكة مفتوحة دائمًا لنسلي 💛🦋`;
+      showToast("🎁 هدية وصلت!");
+      beep(620,.06);
+    }, {passive:true});
+  }
+
+  function renderStage(){
+    renderStory();
+    if(stage===0) stage0();
+    if(stage===1) stage1();
+    if(stage===2) stage2();
+    if(stage===3) stage3();
+    if(stage===4) stage4();
+    if(stage===5) stage5();
+    updateUI();
+  }
+
+  // =======================
+  // Navigation + buttons
+  // =======================
+  el("nextBtn").addEventListener("click", ()=>{
+    if(stage<5){
+      stage++;
+      showToast("➡️ انتقال للمهمة اللي بعدها…");
+      beep(660,.05);
+      renderStage();
+    } else {
+      // إذا ضغط الخاتمة من زر التالي
+      showToast("💛 اضغطي زر الخاتمة جوّا المهمة");
+      beep(520,.05);
+    }
+  }, {passive:true});
+
+  el("resetBtn").addEventListener("click", ()=>{
+    stage=0; score=0; laughs=0; hearts=0; catsSaved=0; surprisesShown=0;
+    stickers = new Set();
+    el("factBox").textContent="اضغطي الزر… وشوفي شو بيطلع 🦋";
+    el("factBadge").textContent="مفاجآت 0/12";
+    showToast("🔁 رجّعنا المملكة من الأول… بس الحب نفسه 💛");
+    beep(420,.06);
+    confetti(10);
+    renderStage();
+  }, {passive:true});
+
+  el("surpriseBtn").addEventListener("click", ()=>{
+    showSurprise();
+    // “هدية مخباية” بعد الخاتمة: إذا stage=5 و surprisesShown % 3 == 0
+    if(stage===5 && surprisesShown % 3 === 0){
+      confetti(28);
+      addScore(20,true);
+      addHeart();
+      stickers.add("✨");
+      showToast("🎉 هدية مخبّاية! (نسلي اكتشفت السر)");
+      beep(900,.06);
+    }
+  }, {passive:true});
+
+  el("soundBtn").addEventListener("click", ()=>{
+    soundOn = !soundOn;
+    el("soundBtn").textContent = soundOn ? "الصوت: شغال 🔊" : "الصوت: مطفي 🔇";
+    showToast(soundOn ? "🔊 شغلنا الصوت" : "🔇 طفيناه… راحة نسلي أهم");
+    beep(soundOn ? 740 : 420, .06);
+  }, {passive:true});
+
+  el("shareBtn").addEventListener("click", async ()=>{
+    const msg =
+`يا ${PERSON.herName} 💛
+سويتلك لعبة حب + قطط + فراشات + مفاجآت 😄
+افتحي الملف/الرابط وشوفي المملكة!
+— ${PERSON.hisName}`;
+    try{
+      await navigator.clipboard.writeText(msg);
+      showToast("📋 نسخت رسالة حلوة… ابعتها إلها 😌");
+      beep(620,.05);
+    }catch{
+      showToast("📋 ما قدرت انسخ تلقائيًا… انسخي يدويًا من الرسالة.");
+    }
+  });
+
+  // init
+  spawnButterflies();
+  setInterval(spawnButterflies, 12000);
+  renderStage();
+  showToast(`👑 أهلا يا ${PERSON.herName}… جاهزة للمملكة؟ 🦋🐾💛`);
+  confetti(12);
+})();
+</script>
+</body>
+</html>
